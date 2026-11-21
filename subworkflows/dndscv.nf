@@ -17,7 +17,25 @@ workflow DNDSCV {
     // only run the without_covariates mode.
     def has_cov = covariates.name != 'NO_COV'
 
+    // dndscv aborts when a subcohort has no coding substitutions (e.g. tiny
+    // subcohorts with only indels). Count SNVs (single-base ref & alt in the
+    // sampleID/chr/pos/ref/mut table) and skip subcohorts below the threshold.
+    // Stub runs produce empty files, so bypass the check there.
+    def min_snvs = params.dndscv_min_snvs as int
+
     MAF_TO_DNDSCV_INPUT.out.mut_table
+    | filter { meta, mut ->
+        if (workflow.stubRun) return true
+        def n_snv = mut.readLines().count { line ->
+            def f = line.split('\t')
+            f.size() >= 5 && f[3] ==~ /[ACGT]/ && f[4] ==~ /[ACGT]/
+        }
+        if (n_snv < min_snvs) {
+            log.warn "Skipping dNdScv for ${meta.cohort_prefix}: ${n_snv} SNV(s) found (dndscv_min_snvs = ${min_snvs})"
+            return false
+        }
+        true
+    }
     | flatMap { meta, mut ->
         def rows = [ tuple(meta + [covariate_mode: 'without_covariates'], mut, refdb, file("${projectDir}/assets/NO_COV")) ]
         if (has_cov) {

@@ -71,7 +71,8 @@ process ONCODRIVEFML_RUN {
         -s wes \\
         -o . \\
         --seed ${seed} \\
-        --debug > oncodrivefml.out 2>&1
+        --debug > oncodrivefml.out 2>&1 \\
+        || { status=\$?; tail -n 50 oncodrivefml.out >&2; exit \$status; }
     """
 
     stub:

@@ -108,6 +108,12 @@
             "default": true,
             "description": "If true, variants from sibling tumours sharing a PDXXXX patient prefix are merged prior to running dNdScv."
         },
+        "dndscv_min_snvs" : {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "description": "Minimum number of SNVs required in a subcohort's dNdScv input; subcohorts below this are skipped with a warning."
+        },
         "dndscv_subcohort_names" : {
             "type": "object",
             "description": "Map of subcohort key → legacy publish-dir name for dNdScv outputs (e.g. onePerPatient → one_tumour_per_patient). Unmapped keys fall back to the raw key."
