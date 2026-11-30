@@ -31,7 +31,8 @@ process MAF_TO_ONCODRIVEFML_INPUT {
 
 
 process ONCODRIVEFML_RUN {
-    module "oncodrivefml/2.4.0"
+    // Wrapper image 0.2.2 ships OncodriveFML 2.4.0 (the image behind the oncodrivefml/2.4.0 module)
+    container "gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:0.2.2"
     publishDir path: { oncodrivefmlPublishDir(meta) }, mode: params.publish_dir_mode
 
     input:
@@ -57,12 +58,21 @@ process ONCODRIVEFML_RUN {
         -e "s|__CORES__|${task.cpus}|" \\
         ${analysis_conf_template} > oncodrive_v2.conf
 
-    mkdir -p bbglab
+    # bgconfig reads ./bgdatav2.conf before any config under \$HOME or \$XDG_CONFIG_HOME
     sed -e "s|__BGDATA_REPO__|${bgdata_repo}|" \\
         -e "s|__BGDATA_CACHE__|${bgdata_cache}|" \\
-        ${bgdata_conf_template} > bbglab/bgdatav2.conf
+        ${bgdata_conf_template} > bgdatav2.conf
 
-    export XDG_CONFIG_HOME=\$PWD
+    # Keep the bgcache pickle cache (default ~/.bgcache) out of \$HOME
+    export BGCACHE_HOME=\$PWD/.bgcache
+
+    # oncodrivefml --debug does not report where bgdata resolved the genome from.
+    # A TagNotFound or PackageNotFoundError here (see oncodrivefml.out) means the genome
+    # is missing from params.oncodrivefml_bgdata_dir. bgdata is offline by design, so it
+    # will not be downloaded: populate the directory once, as described under
+    # "OncodriveFML reference data" in docs/source/user_docs/somatic_qc_pipeline.md.
+    python3 -c "import bgdata; print('bgdata genomereference:', bgdata.get_path('datasets', 'genomereference', 'hg38'))" \\
+        > oncodrivefml.out 2>&1
 
     oncodrivefml \\
         -i ${variants_tsv} \\
