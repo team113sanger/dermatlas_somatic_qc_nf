@@ -20,6 +20,27 @@ changelog entry to indicate the impact of the change:
 - **INTEGRATION** - a change to how the pipeline integrates with other systems
   or infrastructure, without changing its scientific processing or results.
 
+## [Unreleased]
+### Changed
+- **INTEGRATION** - `ONCODRIVEFML_RUN` now runs in the
+  `team113sanger/team113_software/oncodrivefml:0.2.2` container (OncodriveFML 2.4.0, the
+  image the `oncodrivefml/2.4.0` environment module wraps) instead of loading that module.
+- **INTEGRATION** - `farm22` profile: `--bind /lustre` now actually reaches Singularity.
+  It was set as `singularity.runOptions` ahead of a `singularity { }` block that replaced
+  it, so tasks only saw the paths Nextflow auto-mounted. `ONCODRIVEFML_RUN` relies on it to
+  read `oncodrivefml_bgdata_dir` and `oncodrivefml_bgcache_dir` in place.
+
+### Fixed
+- **ROBUSTNESS** - `ONCODRIVEFML_RUN` ignored the rendered bgdata config and used whatever
+  `~/.config/bbglab/bgdatav2.conf` the running user had: the module's `singularity exec
+  --cleanenv` dropped `XDG_CONFIG_HOME`, and `assets/bgdatav2.conf.template` nested its keys
+  under an unrecognised `[bgdata]` section. The config is now valid, is written to the task
+  directory as `bgdatav2.conf` (read by bgconfig before any home config), and sets
+  `offline = True` so a missing reference fails instead of being downloaded to `~/.bgdata`.
+  The one-off command that populates `oncodrivefml_bgdata_dir` is in the user docs.
+- **ROBUSTNESS** - `oncodrivefml.out` now starts with the genome reference path bgdata
+  resolved, and `BGCACHE_HOME` points at the task directory rather than `~/.bgcache`.
+
 ## [1.3.2] - 2026-11-13
 ### Changed
 - **INTEGRATION** - `ONCODRIVEFML_RUN` resources increased from 4 CPUs / 8 GB to
