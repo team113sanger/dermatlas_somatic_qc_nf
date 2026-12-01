@@ -31,7 +31,7 @@ The defaults provided should be suitable for running out of the box but for some
 - The output directory to publish somatic variant QC results into
 - The `sigprofiler_outdir` for SigProfilerExtractor signature-calling outputs (set `run_signatures = false` to skip that subworkflow)
 - The `dndscv_outdir` for dNdScv significantly-mutated-gene outputs (set `run_dndscv = false` to skip that subworkflow)
-- The `oncodrivefml_outdir` for OncodriveFML positive-selection outputs (set `run_oncodrivefml = false` to skip that subworkflow). OncodriveFML needs the ~80 GB bgdata reference tree, a bgcache directory, the CADD SNV tabix file and a genomic-elements BED; on farm22 these default to `/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/`, so no per-run staging is required. It runs on the host via the `oncodrivefml/2.4.0` environment module.
+- The `oncodrivefml_outdir` for OncodriveFML positive-selection outputs (set `run_oncodrivefml = false` to skip that subworkflow). OncodriveFML needs the ~80 GB bgdata reference tree, a bgcache directory, the CADD SNV tabix file and a genomic-elements BED; on farm22 these default to `/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/`, so no per-run staging is required. It runs in the `team113sanger/team113_software/oncodrivefml:0.2.3` container (OncodriveFML 2.4.0).
 - The cohort metadata manifest (`COHORT_METADATA_FILE`; optional and not yet read by any step)
 - The all-tumour, one-tumour-per-patient, independent-tumour and related-tumour sample lists generated in stage 1 (`DNA_PAIR_LIST_*_ALL`)
 
@@ -52,6 +52,49 @@ If you haven't initialised your project with dermanager, see "Without the websit
 [README](https://github.com/team113sanger/dermatlas_somatic_qc_nf#without-the-website): the reference launcher is
 [`assets/run_somatic_variants.sh`](https://github.com/team113sanger/dermatlas_somatic_qc_nf/blob/main/assets/run_somatic_variants.sh),
 and its `REVISION` selects which release of the pipeline runs.
+
+### OncodriveFML reference data (one-off setup)
+
+OncodriveFML reads its reference genome through `bgdata`. The pipeline runs `bgdata` offline, so the genome
+is never downloaded during a run and never written to anyone's home directory: it must already exist in
+`oncodrivefml_bgdata_dir`. On farm22 this has been done
+(`/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/bgdata`), so there is nothing to do.
+
+If the directory is empty or you are setting the pipeline up somewhere new, `ONCODRIVEFML_RUN` fails and
+`oncodrivefml.out` in the task's work directory ends with `TagNotFound` or `PackageNotFoundError`. Populate
+the directory once, from a machine with internet access, pinning the build so every site uses the same genome:
+
+```bash
+IMAGE=docker://gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:0.2.3
+HOST_BGDATA_DIR=/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/bgdata
+GENOME=hg38
+BUILD=20161209
+TMP_SIF="${PWD}/oncodrivefml-bootstrap.sif"
+
+mkdir -p "${HOST_BGDATA_DIR}"
+
+# Temporary local copy of the image, removed at the end
+singularity pull "${TMP_SIF}" "${IMAGE}"
+
+# Download the pinned build (~2.8 GB) into HOST_BGDATA_DIR; a no-op if it is already there
+singularity run --no-home \
+    --bind "${HOST_BGDATA_DIR}" \
+    --env BGDATA_LOCAL="${HOST_BGDATA_DIR}" \
+    --env XDG_CONFIG_HOME="/tmp/bbglab-config-${USER}" \
+    "${TMP_SIF}" \
+    bgdata get "datasets/genomereference/${GENOME}?${BUILD}"
+
+# Offline runs resolve the genome through its "master" tag, which a pinned download does not write
+echo "${BUILD}" > "${HOST_BGDATA_DIR}/datasets/genomereference/${GENOME}.master"
+
+rm "${TMP_SIF}"
+```
+
+`IMAGE` is the same image the pipeline runs. The registry is not anonymous, so if the pull is refused, log in
+first with `singularity remote login --username <you> docker://gitlab-registry.internal.sanger.ac.uk`.
+`--no-home` and the throwaway `XDG_CONFIG_HOME` stop `bgdata` reading or writing a `bgdatav2.conf` in your
+home directory, and `BGDATA_LOCAL` is what points the download at `HOST_BGDATA_DIR`. The commands are safe to
+re-run.
 
 ### Troubleshooting problem nextflow runs:
 

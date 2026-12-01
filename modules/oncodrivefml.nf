@@ -31,7 +31,10 @@ process MAF_TO_ONCODRIVEFML_INPUT {
 
 
 process ONCODRIVEFML_RUN {
-    module "oncodrivefml/2.4.0"
+    // Sanger wrapper image (OncodriveFML 2.4.0). Consider the public bbglab/oncodrivefml image,
+    // 2.5.1 or newer: as of 2.5.0 (2026-12-01) it is not a drop-in replacement, lacking the `ps`
+    // that Nextflow needs - https://github.com/bbglab/oncodrivefml/issues/17
+    container "gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:0.2.3"
     publishDir path: { oncodrivefmlPublishDir(meta) }, mode: params.publish_dir_mode
 
     input:
@@ -57,12 +60,19 @@ process ONCODRIVEFML_RUN {
         -e "s|__CORES__|${task.cpus}|" \\
         ${analysis_conf_template} > oncodrive_v2.conf
 
-    mkdir -p bbglab
+    # ./bgdatav2.conf takes precedence over any config in \$HOME
     sed -e "s|__BGDATA_REPO__|${bgdata_repo}|" \\
         -e "s|__BGDATA_CACHE__|${bgdata_cache}|" \\
-        ${bgdata_conf_template} > bbglab/bgdatav2.conf
+        ${bgdata_conf_template} > bgdatav2.conf
 
-    export XDG_CONFIG_HOME=\$PWD
+    # Default is ~/.bgcache
+    export BGCACHE_HOME=\$PWD/.bgcache
+
+    # Log which genome bgdata resolves. TagNotFound or PackageNotFoundError here means it is
+    # missing from params.oncodrivefml_bgdata_dir; bgdata is offline, so populate it once:
+    # see "OncodriveFML reference data" in docs/source/user_docs/somatic_qc_pipeline.md
+    python3 -c "import bgdata; print('bgdata genomereference:', bgdata.get_path('datasets', 'genomereference', 'hg38'))" \\
+        > oncodrivefml.out 2>&1
 
     oncodrivefml \\
         -i ${variants_tsv} \\
@@ -71,7 +81,7 @@ process ONCODRIVEFML_RUN {
         -s wes \\
         -o . \\
         --seed ${seed} \\
-        --debug > oncodrivefml.out 2>&1
+        --debug >> oncodrivefml.out 2>&1
     """
 
     stub:

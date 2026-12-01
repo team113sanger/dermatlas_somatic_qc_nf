@@ -1,3 +1,10 @@
-[bgdata]
-local_repository = __BGDATA_REPO__
-cache1 = __BGDATA_CACHE__
+version = 2
+
+local_repository = "__BGDATA_REPO__"
+
+# Fail rather than silently download a reference that is missing from local_repository
+# See docs for downloading a reference
+offline = True
+
+[cache_repositories]
+cache1 = "__BGDATA_CACHE__"
