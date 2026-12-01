@@ -31,8 +31,9 @@ process MAF_TO_ONCODRIVEFML_INPUT {
 
 
 process ONCODRIVEFML_RUN {
-    // Wrapper image 0.2.2 ships OncodriveFML 2.4.0 (the image behind the oncodrivefml/2.4.0 module)
-    container "gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:0.2.2"
+    // Wrapper image ships OncodriveFML 2.4.0. TODO: pin to a release tag once one includes `ps`
+    // (0.2.2 lacks it, which Nextflow needs for trace/report); develop-branch-latest is mutable.
+    container "gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:develop-branch-latest"
     publishDir path: { oncodrivefmlPublishDir(meta) }, mode: params.publish_dir_mode
 
     input:
