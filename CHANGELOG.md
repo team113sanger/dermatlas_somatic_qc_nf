@@ -23,8 +23,8 @@ changelog entry to indicate the impact of the change:
 ## [Unreleased]
 ### Changed
 - **INTEGRATION** - `ONCODRIVEFML_RUN` now runs in the
-  `team113sanger/team113_software/oncodrivefml:0.2.2` container (OncodriveFML 2.4.0, the
-  image the `oncodrivefml/2.4.0` environment module wraps) instead of loading that module.
+  `team113sanger/team113_software/oncodrivefml:0.2.3` container (OncodriveFML 2.4.0)
+  instead of loading the `oncodrivefml/2.4.0` environment module.
 - **INTEGRATION** - `farm22` profile: `--bind /lustre` now actually reaches Singularity.
   It was set as `singularity.runOptions` ahead of a `singularity { }` block that replaced
   it, so tasks only saw the paths Nextflow auto-mounted. `ONCODRIVEFML_RUN` relies on it to

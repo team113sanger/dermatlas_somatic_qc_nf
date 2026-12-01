@@ -31,7 +31,7 @@ The defaults provided should be suitable for running out of the box but for some
 - The output directory to publish somatic variant QC results into
 - The `sigprofiler_outdir` for SigProfilerExtractor signature-calling outputs (set `run_signatures = false` to skip that subworkflow)
 - The `dndscv_outdir` for dNdScv significantly-mutated-gene outputs (set `run_dndscv = false` to skip that subworkflow)
-- The `oncodrivefml_outdir` for OncodriveFML positive-selection outputs (set `run_oncodrivefml = false` to skip that subworkflow). OncodriveFML needs the ~80 GB bgdata reference tree, a bgcache directory, the CADD SNV tabix file and a genomic-elements BED; on farm22 these default to `/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/`, so no per-run staging is required. It runs in the `team113sanger/team113_software/oncodrivefml:0.2.2` container (OncodriveFML 2.4.0).
+- The `oncodrivefml_outdir` for OncodriveFML positive-selection outputs (set `run_oncodrivefml = false` to skip that subworkflow). OncodriveFML needs the ~80 GB bgdata reference tree, a bgcache directory, the CADD SNV tabix file and a genomic-elements BED; on farm22 these default to `/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/`, so no per-run staging is required. It runs in the `team113sanger/team113_software/oncodrivefml:0.2.3` container (OncodriveFML 2.4.0).
 - The cohort metadata manifest (`COHORT_METADATA_FILE`; optional and not yet read by any step)
 - The all-tumour, one-tumour-per-patient, independent-tumour and related-tumour sample lists generated in stage 1 (`DNA_PAIR_LIST_*_ALL`)
 
@@ -65,7 +65,7 @@ If the directory is empty or you are setting the pipeline up somewhere new, `ONC
 the directory once, from a machine with internet access, pinning the build so every site uses the same genome:
 
 ```bash
-IMAGE=docker://gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:0.2.2
+IMAGE=docker://gitlab-registry.internal.sanger.ac.uk/team113sanger/team113_software/oncodrivefml:0.2.3
 HOST_BGDATA_DIR=/lustre/scratch127/casm/projects/dermatlas/references/oncodrivefml/bgdata
 GENOME=hg38
 BUILD=20161209
