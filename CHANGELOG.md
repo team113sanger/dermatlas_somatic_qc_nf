@@ -47,9 +47,6 @@ changelog entry to indicate the impact of the change:
   The one-off command that populates `oncodrivefml_bgdata_dir` is in the user docs.
 - **ROBUSTNESS** - `oncodrivefml.out` now starts with the genome reference path bgdata
   resolved, and `BGCACHE_HOME` points at the task directory rather than `~/.bgcache`.
-- **ROBUSTNESS** - when `oncodrivefml` fails, the last 50 lines of `oncodrivefml.out` are
-  printed to stderr, so the cause shows in the Nextflow error report rather than only in
-  the task directory.
 
 ## [1.3.2] - 2026-11-13
 ### Changed
