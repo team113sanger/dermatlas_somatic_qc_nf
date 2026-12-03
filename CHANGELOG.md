@@ -21,6 +21,13 @@ changelog entry to indicate the impact of the change:
   or infrastructure, without changing its scientific processing or results.
 
 ## [Unreleased]
+
+## [1.4.0] - 2026-12-03
+### Added
+- **ROBUSTNESS** - new param `dndscv_min_snvs` (default `1`). Subcohorts whose dNdScv
+  input has fewer SNVs are skipped with a warning, instead of failing the run with
+  dndscv's "Zero coding substitutions found" (e.g. small or indel-only subcohorts).
+
 ### Changed
 - **INTEGRATION** - `ONCODRIVEFML_RUN` now runs in the
   `team113sanger/team113_software/oncodrivefml:0.2.3` container (OncodriveFML 2.4.0)
@@ -29,6 +36,7 @@ changelog entry to indicate the impact of the change:
   It was set as `singularity.runOptions` ahead of a `singularity { }` block that replaced
   it, so tasks only saw the paths Nextflow auto-mounted. `ONCODRIVEFML_RUN` relies on it to
   read `oncodrivefml_bgdata_dir` and `oncodrivefml_bgcache_dir` in place.
+- **INTEGRATION** - GitLab CI now uses `cicd-template` 0.3.5 (was 0.3.4).
 
 ### Fixed
 - **ROBUSTNESS** - `ONCODRIVEFML_RUN` ignored the rendered bgdata config and used whatever
