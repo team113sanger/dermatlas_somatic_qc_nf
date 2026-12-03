@@ -36,6 +36,7 @@ changelog entry to indicate the impact of the change:
   It was set as `singularity.runOptions` ahead of a `singularity { }` block that replaced
   it, so tasks only saw the paths Nextflow auto-mounted. `ONCODRIVEFML_RUN` relies on it to
   read `oncodrivefml_bgdata_dir` and `oncodrivefml_bgcache_dir` in place.
+- **INTEGRATION** - GitLab CI now uses `cicd-template` 0.3.5 (was 0.3.4).
 
 ### Fixed
 - **ROBUSTNESS** - `ONCODRIVEFML_RUN` ignored the rendered bgdata config and used whatever
