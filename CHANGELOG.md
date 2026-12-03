@@ -21,6 +21,13 @@ changelog entry to indicate the impact of the change:
   or infrastructure, without changing its scientific processing or results.
 
 ## [Unreleased]
+
+## [1.4.0] - 2026-12-03
+### Added
+- **ROBUSTNESS** - new param `dndscv_min_snvs` (default `1`). Subcohorts whose dNdScv
+  input has fewer SNVs are skipped with a warning, instead of failing the run with
+  dndscv's "Zero coding substitutions found" (e.g. small or indel-only subcohorts).
+
 ### Changed
 - **INTEGRATION** - `ONCODRIVEFML_RUN` now runs in the
   `team113sanger/team113_software/oncodrivefml:0.2.3` container (OncodriveFML 2.4.0)
@@ -40,6 +47,9 @@ changelog entry to indicate the impact of the change:
   The one-off command that populates `oncodrivefml_bgdata_dir` is in the user docs.
 - **ROBUSTNESS** - `oncodrivefml.out` now starts with the genome reference path bgdata
   resolved, and `BGCACHE_HOME` points at the task directory rather than `~/.bgcache`.
+- **ROBUSTNESS** - when `oncodrivefml` fails, the last 50 lines of `oncodrivefml.out` are
+  printed to stderr, so the cause shows in the Nextflow error report rather than only in
+  the task directory.
 
 ## [1.3.2] - 2026-11-13
 ### Changed
