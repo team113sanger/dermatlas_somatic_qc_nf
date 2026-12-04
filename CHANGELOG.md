@@ -21,6 +21,8 @@ changelog entry to indicate the impact of the change:
   or infrastructure, without changing its scientific processing or results.
 
 ## [Unreleased]
+
+## [1.5.0] - 2026-12-04
 ### Added
 - **REPRODUCIBILITY** - new param `dndscv_min_samples` (default `3`). Subcohorts whose dNdScv
   input has fewer distinct samples (patients, when `dndscv_merge_by_patient` is `true`) are
