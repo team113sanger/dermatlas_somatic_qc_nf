@@ -18,20 +18,29 @@ workflow DNDSCV {
     def has_cov = covariates.name != 'NO_COV'
 
     // dndscv aborts when a subcohort has no coding substitutions (e.g. tiny
-    // subcohorts with only indels). Count SNVs (single-base ref & alt in the
-    // sampleID/chr/pos/ref/mut table) and skip subcohorts below the threshold.
+    // subcohorts with only indels), and its selection estimates are meaningless
+    // on very few samples. Count SNVs (single-base ref & alt) and distinct
+    // samples (sampleID column; patients when merge_by_patient is set) in the
+    // sampleID/chr/pos/ref/mut table, and skip subcohorts below either threshold.
+    // Rows without a numeric position (e.g. a header) are ignored.
     // Stub runs produce empty files, so bypass the check there.
-    def min_snvs = params.dndscv_min_snvs as int
+    def min_snvs    = params.dndscv_min_snvs as int
+    def min_samples = params.dndscv_min_samples as int
 
     MAF_TO_DNDSCV_INPUT.out.mut_table
     | filter { meta, mut ->
         if (workflow.stubRun) return true
-        def n_snv = mut.readLines().count { line ->
-            def f = line.split('\t')
-            f.size() >= 5 && f[3] ==~ /[ACGT]/ && f[4] ==~ /[ACGT]/
-        }
+        def rows = mut.readLines()
+            .collect { it.split('\t') }
+            .findAll { f -> f.size() >= 5 && f[2] ==~ /\d+/ }
+        def n_snv     = rows.count { f -> f[3] ==~ /[ACGT]/ && f[4] ==~ /[ACGT]/ }
+        def n_samples = rows.collect { f -> f[0] }.unique().size()
         if (n_snv < min_snvs) {
             log.warn "Skipping dNdScv for ${meta.cohort_prefix}: ${n_snv} SNV(s) found (dndscv_min_snvs = ${min_snvs})"
+            return false
+        }
+        if (n_samples < min_samples) {
+            log.warn "Skipping dNdScv for ${meta.cohort_prefix}: ${n_samples} sample(s) found (dndscv_min_samples = ${min_samples})"
             return false
         }
         true
