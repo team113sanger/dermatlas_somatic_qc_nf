@@ -22,6 +22,16 @@ changelog entry to indicate the impact of the change:
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-04
+### Added
+- **REPRODUCIBILITY** - new param `dndscv_min_samples` (default `3`). Subcohorts whose dNdScv
+  input has fewer distinct samples (patients, when `dndscv_merge_by_patient` is `true`) are
+  skipped with a warning, alongside the existing `dndscv_min_snvs` check.
+
+### Changed
+- **REPRODUCIBILITY** - `dndscv_min_snvs` default raised from `1` to `10`, so subcohorts with
+  fewer than 10 SNVs now skip dNdScv with a warning instead of running.
+
 ## [1.4.0] - 2026-12-03
 ### Added
 - **ROBUSTNESS** - new param `dndscv_min_snvs` (default `1`). Subcohorts whose dNdScv

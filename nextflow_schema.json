@@ -110,9 +110,15 @@
         },
         "dndscv_min_snvs" : {
             "type": "integer",
-            "default": 1,
+            "default": 10,
             "minimum": 0,
             "description": "Minimum number of SNVs required in a subcohort's dNdScv input; subcohorts below this are skipped with a warning."
+        },
+        "dndscv_min_samples" : {
+            "type": "integer",
+            "default": 3,
+            "minimum": 0,
+            "description": "Minimum number of distinct samples (patients when dndscv_merge_by_patient is true) required in a subcohort's dNdScv input; subcohorts below this are skipped with a warning."
         },
         "dndscv_subcohort_names" : {
             "type": "object",
